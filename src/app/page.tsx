@@ -157,7 +157,8 @@ export default function Home() {
                   {item.length > MENU_PER_KARTU && (
                     <Link
                       href={`/menu#menu-${id}`}
-                      className={`mt-auto self-start text-sm underline underline-offset-4 ${gelap ? "text-white/80 hover:text-white" : "text-arang/80 hover:text-arang"}`}
+                      // py-2 memperbesar area ketuk; -mb-2 menjaga posisi teksnya tetap.
+                      className={`mt-auto -mb-2 self-start py-2 text-sm underline underline-offset-4 ${gelap ? "text-white/80 hover:text-white" : "text-arang/80 hover:text-arang"}`}
                     >
                       Lihat {item.length - MENU_PER_KARTU} menu lainnya
                     </Link>
@@ -214,7 +215,7 @@ export default function Home() {
       </section>
 
       <section id="isi-gelas" className="bg-arang text-white">
-        <div className={`${wadah} grid md:grid-cols-2`}>
+        <div className={`${wadah} grid grid-cols-1 md:grid-cols-2`}>
           <GelasTakaran minuman={minumanBertakaran}>
             <h2 className="font-serif text-4xl leading-tight sm:text-5xl lg:text-[3.5rem]">
               Lihat isi gelasnya

@@ -49,7 +49,8 @@ export default function GelasTakaran({
         </p>
       </div>
 
-      <div className="mb-16 flex items-end justify-center gap-6 rounded-lg bg-krem px-6 py-14 text-arang md:mb-0 md:rounded-none md:py-20">
+      {/* flex-wrap: di HP yang sangat sempit, daftar bahan turun ke bawah gelas. */}
+      <div className="mb-16 flex flex-wrap items-end justify-center gap-6 rounded-lg bg-krem px-6 py-14 text-arang md:mb-0 md:rounded-none md:py-20">
         <div aria-hidden="true" className="relative shrink-0">
           {!aktif.es && (
             <svg

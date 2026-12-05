@@ -79,10 +79,16 @@ export default function HalamanKunjungi() {
             {kontak.length > 0 && (
               <ul className="-mt-1 flex flex-col gap-1">
                 {kontak.map(({ nama, isi, href }) => (
-                  <li key={nama} className="flex items-baseline-last gap-2 py-2.5">
+                  // Di HP sempit, nilai yang tidak muat pindah utuh ke baris berikutnya, rata kanan.
+                  // wrap-anywhere hanya dipakai jika nilainya sendiri lebih lebar dari kartu.
+                  <li key={nama} className="flex flex-wrap items-baseline-last gap-x-2 py-2.5">
                     <span>{nama}</span>
                     <span aria-hidden="true" className={garisTitik} />
-                    <a href={href} {...tautanLuar} className="underline underline-offset-4 hover:no-underline">
+                    <a
+                      href={href}
+                      {...tautanLuar}
+                      className="ml-auto min-w-0 text-right underline underline-offset-4 wrap-anywhere hover:no-underline"
+                    >
                       {isi}
                     </a>
                   </li>
