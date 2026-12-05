@@ -1,26 +1,309 @@
 @import "tailwindcss";
 
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  --arang: #212121;
+  --krem: #f6f8ea;
+  --abu: #6b6b6b;
+  --fokus: #c46f2b;
+  --galat: #b3261e;
+  /* Titik hijau "Buka sekarang" di halaman Kunjungi. */
+  --buka: #4f8a55;
+  /* Kurva gerak bersama: cepat di awal, melambat halus di akhir, tanpa memantul. */
+  --halus: cubic-bezier(0.22, 1, 0.36, 1);
+  color-scheme: light;
 }
 
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --color-arang: var(--arang);
+  --color-krem: var(--krem);
+  --color-abu: var(--abu);
+  --color-fokus: var(--fokus);
+  --color-galat: var(--galat);
+  --color-buka: var(--buka);
+  --font-sans: var(--font-quicksand);
+  --font-serif: var(--font-ovo);
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+html {
+  scroll-behavior: smooth;
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  background: #ffffff;
+  color: var(--arang);
+  font-size: 1.0625rem;
+  line-height: 1.5;
+}
+
+:focus-visible {
+  outline: 2px solid var(--fokus);
+  outline-offset: 3px;
+}
+
+/* Garis bawah menu header yang memanjang saat disorot, penuh di halaman aktif. */
+.garis-nav {
+  background: linear-gradient(currentColor, currentColor) no-repeat 0 100% / 0% 2px;
+  padding-bottom: 4px;
+  transition: background-size 0.4s var(--halus);
+}
+
+.garis-nav:hover,
+.garis-nav[aria-current="page"] {
+  background-size: 100% 2px;
+}
+
+/* Judul yang muncul kata per kata: setiap kata naik dari balik maskernya. */
+.kata-masker {
+  display: inline-block;
+  overflow: hidden;
+  vertical-align: bottom;
+  padding-bottom: 0.14em;
+  margin-bottom: -0.14em;
+}
+
+.kata-isi {
+  display: inline-block;
+}
+
+/* Baris menu di formulir pesanan. Di HP nama dan keterangan memakai lebar penuh, lalu harga
+   dan tombol jumlah berbagi baris bawah. Mulai lebar md, nama, garis titik-titik, harga, dan
+   tombol jumlah sejajar dalam satu baris. Anak-anaknya memilih tempat lewat `grid-area`. */
+.baris-pesan {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-areas:
+    "nama nama"
+    "ket ket"
+    "harga aksi";
+  align-items: last baseline;
+  column-gap: 0.5rem;
+}
+
+@media (width >= 48rem) {
+  .baris-pesan {
+    grid-template-columns: minmax(0, max-content) minmax(0.75rem, 1fr) auto auto;
+    grid-template-areas:
+      "nama titik harga aksi"
+      "ket ket ket aksi";
+  }
+}
+
+/* Garis tipis di tepi atas layar selama pindah halaman (komponen transisi.tsx). */
+.garis-muat {
+  display: none;
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 60;
+  height: 2px;
+  background: var(--fokus);
+  transform: scaleX(0);
+  transform-origin: left center;
+  pointer-events: none;
+}
+
+/* ---------- Keyframes ---------- */
+
+@keyframes zoom-pelan {
+  from {
+    transform: scale(1.06);
+  }
+  to {
+    transform: scale(1);
+  }
+}
+
+@keyframes kata-naik {
+  from {
+    transform: translateY(105%);
+  }
+  to {
+    transform: translateY(0);
+  }
+}
+
+@keyframes pudar-naik {
+  from {
+    opacity: 0;
+    transform: translateY(16px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* Nilai yang berubah (jumlah, total, pesan galat) muncul pelan di tempatnya. */
+@keyframes ganti {
+  from {
+    opacity: 0.3;
+    transform: translateY(3px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes geser-masuk {
+  from {
+    opacity: 0;
+    transform: translateX(10px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes bilah-naik {
+  from {
+    transform: translateY(100%);
+  }
+  to {
+    transform: none;
+  }
+}
+
+@keyframes isi-keluar {
+  to {
+    opacity: 0;
+    transform: translateY(-10px);
+  }
+}
+
+@keyframes isi-masuk {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes garis-jalan {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(0.7);
+  }
+}
+
+@keyframes garis-selesai {
+  from {
+    transform: scaleX(0.7);
+    opacity: 1;
+  }
+  60% {
+    transform: scaleX(1);
+    opacity: 1;
+  }
+  to {
+    transform: scaleX(1);
+    opacity: 0;
+  }
+}
+
+@keyframes tombol-muncul {
+  from {
+    opacity: 0;
+    visibility: hidden;
+  }
+  to {
+    opacity: 1;
+    visibility: visible;
+  }
+}
+
+/* ---------- Animasi ----------
+   Semuanya hanya berjalan jika pengunjung tidak meminta gerakan dikurangi. */
+@media (prefers-reduced-motion: no-preference) {
+  .zoom-pelan {
+    animation: zoom-pelan 1.8s var(--halus) both;
+  }
+
+  .kata-isi {
+    animation: kata-naik 1s var(--halus) both;
+    animation-delay: calc(0.15s + var(--i, 0) * 0.07s);
+  }
+
+  .tampil-lambat {
+    animation: pudar-naik 0.9s var(--halus) both;
+    animation-delay: var(--tunda, 0s);
+  }
+
+  .ganti {
+    animation: ganti 0.3s var(--halus);
+  }
+
+  .geser-masuk {
+    animation: geser-masuk 0.4s var(--halus);
+  }
+
+  .bilah-naik {
+    animation: bilah-naik 0.4s var(--halus);
+  }
+
+  /* Pindah halaman: isi halaman memudar keluar lalu masuk; header dan footer diam.
+     Durasi harus sama dengan KELUAR_MS dan MASUK_MS di transisi.tsx. */
+  [data-transisi="keluar"] main {
+    animation: isi-keluar 0.28s cubic-bezier(0.4, 0, 1, 1) both;
+  }
+
+  [data-transisi="menunggu"] main {
+    opacity: 0;
+  }
+
+  [data-transisi="masuk"] main {
+    animation: isi-masuk 0.8s var(--halus) both;
+  }
+
+  .garis-muat {
+    display: block;
+  }
+
+  .garis-muat-keluar,
+  .garis-muat-menunggu {
+    animation: garis-jalan 0.9s var(--halus) both;
+  }
+
+  .garis-muat-masuk {
+    animation: garis-selesai 0.6s ease-out both;
+  }
+
+  /* Muncul saat digulir, memakai linimasa gulir bawaan browser (tanpa JavaScript).
+     Browser yang belum mendukung langsung menampilkan isinya. */
+  @supports (animation-timeline: view()) {
+    .muncul {
+      animation: pudar-naik linear both;
+      animation-timeline: view();
+      /* Selesai tepat saat elemen sudah masuk penuh ke layar; elemen berikutnya sedikit menyusul. */
+      animation-range: entry calc(var(--urut, 0) * 8%) entry calc(76% + var(--urut, 0) * 8%);
+    }
+
+    .foto-masuk {
+      animation: zoom-pelan linear both;
+      animation-timeline: view();
+      animation-range: entry 0% cover 50%;
+    }
+  }
+}
+
+/* Tombol kembali ke atas muncul setelah halaman digulir, di browser yang mendukung. */
+@supports (animation-timeline: scroll()) {
+  .ke-atas {
+    animation: tombol-muncul linear both;
+    animation-timeline: scroll();
+    animation-range: 0 400px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
 }
